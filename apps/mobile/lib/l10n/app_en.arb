@@ -1,0 +1,209 @@
+{
+  "@@locale": "en",
+  "appTitle": "LuyMate",
+  "homeGreeting": "Track your money in Khmer or English",
+  "todaySpending": "Today's spending",
+  "@todaySpending": {
+    "description": "Card title for the total spent today"
+  },
+  "apiStatus": "Server",
+  "apiOnline": "Online",
+  "apiOffline": "Offline",
+  "settings": "Settings",
+  "language": "Language",
+  "languageKhmer": "ភាសាខ្មែរ",
+  "languageEnglish": "English",
+  "assistantComingSoon": "Voice assistant coming soon",
+  "errorNetwork": "Can't reach the server. Check your connection.",
+  "errorTimeout": "The server took too long. Please try again.",
+  "errorUnauthenticated": "Your session expired. Signing you in again…",
+  "errorAiUnavailable": "The assistant is unavailable right now. Please try again later.",
+  "errorAiQuota": "You've reached today's assistant limit. Try again tomorrow.",
+  "errorDraftExpired": "This preview expired. Please ask again.",
+  "errorCurrencyMismatch": "That currency doesn't match the wallet.",
+  "errorValidation": "Some information is missing or invalid.",
+  "errorGeneric": "Something went wrong. Please try again.",
+  "retry": "Retry",
+  "assistantTitle": "Assistant",
+  "assistantHint": "Type or say things like \"I spent 12000 riel on lunch\" or ask \"How much did I spend this month?\"",
+  "assistantInputHint": "Type an expense or a question",
+  "send": "Send",
+  "muteReplies": "Mute spoken replies",
+  "unmuteReplies": "Turn on spoken replies",
+  "enterManually": "Enter manually",
+  "audioUnavailable": "Spoken reply unavailable; showing text.",
+  "reviewAndConfirm": "Please review and confirm",
+  "edit": "Edit",
+  "confirm": "Confirm",
+  "saved": "Saved",
+  "kindExpense": "Expense",
+  "kindIncome": "Income",
+  "amount": "Amount",
+  "category": "Category",
+  "note": "Note",
+  "save": "Save",
+  "invalidAmount": "Enter an amount greater than zero",
+  "playReply": "Play reply",
+  "voiceTooShort": "That was too short. Hold on and speak a little longer.",
+  "micPermissionTitle": "Microphone needed",
+  "micPermissionBody": "LuyMate needs the microphone to hear your voice commands. You can allow it in Settings, or enter the transaction manually.",
+  "close": "Close",
+  "cancel": "Cancel",
+  "voiceRecording": "Recording… {seconds}s",
+  "@voiceRecording": {
+    "placeholders": {
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceStopAndSend": "Stop and send",
+  "voiceSending": "Sending your voice…",
+  "voiceStart": "Speak",
+  "errorAudioTooLarge": "The recording is too long. Please keep it under one minute.",
+  "errorAudioUnsupported": "This recording format isn't supported.",
+  "openAssistant": "Open the assistant",
+  "wallets": "Wallets",
+  "wallet": "Wallet",
+  "newWallet": "New wallet",
+  "walletName": "Wallet name",
+  "openingBalance": "Opening balance",
+  "rename": "Rename",
+  "archive": "Archive",
+  "unarchive": "Restore",
+  "archived": "Archived",
+  "riel": "Riel",
+  "dollar": "Dollar",
+  "nameRequired": "Enter a name (up to 40 characters)",
+  "invalidOpeningBalance": "Enter zero or more. Riel has no decimals; dollars have at most 2.",
+  "history": "History",
+  "noTransactions": "No transactions yet",
+  "deleteTransaction": "Delete this transaction?",
+  "delete": "Delete",
+  "addTransaction": "Add transaction",
+  "editTransaction": "Edit transaction",
+  "date": "Date",
+  "chooseCategory": "Choose a category",
+  "newCategory": "New category",
+  "nameKhmer": "Name in Khmer",
+  "nameEnglish": "Name in English",
+  "invalidAmountKhr": "Riel amounts are whole numbers greater than zero",
+  "insights": "Insights",
+  "thisMonth": "This month",
+  "lastMonth": "Last month",
+  "byCategory": "Spending by category this month",
+  "noSpending": "No spending yet",
+  "compareTitle": "This month vs last month",
+  "scanReceipt": "Scan a receipt",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "cameraPermissionTitle": "Camera needed",
+  "cameraPermissionBody": "LuyMate needs the camera to read your receipt. You can allow it in Settings, or enter the transaction manually.",
+  "receiptTooLarge": "That image is too large. Please try another photo.",
+  "savedOffline": "Saved on this phone. It will sync when you're back online.",
+  "offlineCached": "Offline: showing the last saved data.",
+  "pendingSync": "{count} waiting to sync",
+  "@pendingSync": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "syncConflict": "Could not sync: {reason}",
+  "@syncConflict": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "discard": "Discard",
+  "deleteAccountTitle": "Delete my account and data",
+  "deleteAccountBody": "This permanently deletes your wallets, transactions and settings from the server and this phone. It cannot be undone.",
+  "accountDeleted": "Your account and data were deleted.",
+  "budgets": "Budgets",
+  "newBudget": "New budget",
+  "noBudgets": "No budgets yet",
+  "monthlyLimit": "Monthly limit",
+  "overBudget": "Over budget",
+  "nearBudget": "Almost at limit",
+  "withinBudget": "On track",
+  "spentOfLimit": "{spent} of {limit}",
+  "@spentOfLimit": {
+    "placeholders": {
+      "spent": {
+        "type": "String"
+      },
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "remainingAmount": "{amount} left",
+  "@remainingAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overBy": "Over by {amount}",
+  "@overBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "goals": "Savings goals",
+  "newGoal": "New goal",
+  "noGoals": "No savings goals yet",
+  "goalName": "Goal name",
+  "target": "Target",
+  "contribute": "Add savings",
+  "savedOfTarget": "{saved} saved of {target}",
+  "@savedOfTarget": {
+    "placeholders": {
+      "saved": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "transferPreview": "Move {amount} from {from} to {to}",
+  "@transferPreview": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "willDelete": "Delete: {item}",
+  "@willDelete": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "willChange": "Change: {before} → {after}",
+  "@willChange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      },
+      "after": {
+        "type": "String"
+      }
+    }
+  }
+}

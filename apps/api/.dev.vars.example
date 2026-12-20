@@ -1,0 +1,5 @@
+# Copy to .dev.vars (git-ignored) for `wrangler dev`. Never commit real values.
+JWT_SECRET=replace-with-a-random-string-of-at-least-32-chars
+# Only needed with AI_PROVIDER=gemini. Leave unset to stay on the free mock provider.
+# GEMINI_API_KEY=
+# AI_PROVIDER=gemini

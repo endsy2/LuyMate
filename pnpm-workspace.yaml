@@ -1,0 +1,7 @@
+# JavaScript packages only. Flutter (apps/mobile) is managed by pub.
+packages:
+  - apps/api
+allowBuilds:
+  esbuild: true
+  protobufjs: false
+  workerd: true

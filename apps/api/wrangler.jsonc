@@ -1,0 +1,44 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "luymate-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Non-secret defaults. Secrets (JWT_SECRET, GEMINI_API_KEY) go in .dev.vars locally.
+  "vars": {
+    "APP_ENV": "development",
+    "AI_ENABLED": "true",
+    "AI_PROVIDER": "mock",
+    "TTS_ENABLED": "true",
+    "GEMINI_MODEL": "gemini-3.5-flash-lite",
+    "GEMINI_TTS_MODEL": "gemini-3.8-flash-lite-tts",
+    "TTS_VOICE": "Kore",
+    "AI_USER_DAILY_LIMIT": "50",
+    "TTS_USER_DAILY_LIMIT": "30",
+    "AI_APP_DAILY_LIMIT": "1000",
+    "TTS_APP_DAILY_LIMIT": "500",
+    "RECEIPT_RETENTION_DAYS": "90",
+    "RATE_LIMIT_PER_MINUTE": "60",
+    // Comma-separated browser origins; empty = no CORS headers (the mobile app needs none).
+    "CORS_ALLOWED_ORIGINS": "",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "luymate-db",
+      // Placeholder: local development only. Replace when a real D1 database is created.
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations",
+    },
+  ],
+  // Daily maintenance at 03:00 UTC (10:00 Phnom Penh): receipt retention purge. Local only until deployed.
+  "triggers": { "crons": ["0 3 * * *"] },
+  "r2_buckets": [
+    {
+      // Receipt images, stored only with explicit user consent (LM-111). Local bucket in development.
+      "binding": "RECEIPTS",
+      "bucket_name": "luymate-receipts-local",
+    },
+  ],
+}

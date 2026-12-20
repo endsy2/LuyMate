@@ -1,0 +1,22 @@
+{
+  "name": "luymate",
+  "private": true,
+  "packageManager": "pnpm@12.3.4",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @luymate/api dev",
+    "lint": "pnpm -r lint && pnpm format:check",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "check": "pnpm ai:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "ai:sync": "node scripts/sync-ai-config.mjs",
+    "ai:check": "node scripts/sync-ai-config.mjs --check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3"
+  }
+}

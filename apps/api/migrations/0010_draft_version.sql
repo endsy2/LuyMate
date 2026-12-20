@@ -1,0 +1,1 @@
+ALTER TABLE `assistant_drafts` ADD `version` integer DEFAULT 0 NOT NULL;

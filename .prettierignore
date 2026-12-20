@@ -1,0 +1,11 @@
+pnpm-lock.yaml
+apps/mobile/
+apps/api/migrations/
+apps/api/worker-configuration.d.ts
+.wrangler/
+coverage/
+# Generated from canonical sources by scripts/sync-ai-config.mjs
+.claude/agents/
+.claude/skills/
+.codex/agents/
+*.md
