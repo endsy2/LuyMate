@@ -3,9 +3,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/ornament_app_bar.dart';
+import 'transaction_form_screen.dart' show phnomPenhToday;
+import '../../../core/dates/friendly_date.dart';
+
 import '../../../core/categories/category_names.dart';
 import '../../../core/money/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/ui/category_avatar.dart';
+import '../../../core/ui/trailing_amount.dart';
+import '../../../core/ui/empty_state.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/data/categories_repository.dart';
 import '../../../app/refresh.dart';
@@ -99,16 +107,46 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       (days[t.localDate] ??= []).add(t);
     }
     final children = <Widget>[];
+    final today = phnomPenhToday();
     for (final MapEntry(key: day, value: items) in days.entries) {
       final totals = dayExpenseTotals(items);
+      final theme = Theme.of(context);
       children.add(
-        ListTile(
+        Padding(
           key: ValueKey('day-$day'),
-          tileColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-          title: Text(khmer ? toKhmerDigits(day) : day),
-          trailing: Text(
-            [for (final m in totals.values) m.format(khmerDigits: khmer)].join(' · '),
-            key: ValueKey('day-total-$day'),
+          padding: const EdgeInsets.fromLTRB(16, 18, 16, 6),
+          child: Row(
+            children: [
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.secondary.withValues(alpha: 0.25),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    friendlyDate(day, today: today, khmer: khmer),
+                    semanticsLabel: friendlyDate(day, today: today, khmer: khmer),
+                    style: theme.textTheme.labelLarge,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              // Spending of that day, per currency; income is not part of it, so say so.
+              if (totals.isNotEmpty)
+                Text(
+                  '${l10n.kindExpense} ',
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              Flexible(
+                child: Text(
+                  [for (final m in totals.values) m.format(khmerDigits: khmer)].join(' · '),
+                  key: ValueKey('day-total-$day'),
+                  textAlign: TextAlign.end,
+                  style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -118,21 +156,28 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             key: ValueKey('tx-${t.id}'),
             direction: DismissDirection.endToStart,
             background: Container(
-              color: Theme.of(context).colorScheme.errorContainer,
+              color: context.luy.over,
               alignment: Alignment.centerRight,
-              padding: const EdgeInsets.only(right: 16),
-              child: const Icon(Icons.delete_outline),
+              padding: const EdgeInsets.only(right: 24),
+              child: const Icon(Icons.delete_rounded, color: Colors.white),
             ),
             confirmDismiss: (_) => _confirmDelete(t),
             // Swiping is not possible with a screen reader: offer "Delete" as a named action, and a long press.
             child: Semantics(
               customSemanticsActions: {CustomSemanticsAction(label: l10n.delete): () => _confirmDelete(t)},
               child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+                leading: CategoryAvatar(categoryKey: t.categoryKey),
                 title: Text(catName(t.categoryKey)),
-                subtitle: t.note == null ? null : Text(t.note!),
-                trailing: Text(
-                  '${t.type == 'expense' ? '-' : '+'}${t.money.format(khmerDigits: khmer)}',
-                  style: TextStyle(color: t.type == 'income' ? Colors.green.shade700 : null),
+                subtitle: t.note == null ? null : Text(t.note!, maxLines: 1, overflow: TextOverflow.ellipsis),
+                trailing: TrailingAmount(
+                  child: Text(
+                    '${t.type == 'expense' ? '-' : '+'}${t.money.format(khmerDigits: khmer)}',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: t.type == 'income' ? context.luy.ok : null,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
                 ),
                 onTap: () => context.push('/transactions/edit', extra: t),
                 onLongPress: () => _confirmDelete(t),
@@ -144,11 +189,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.history)),
-      floatingActionButton: FloatingActionButton(
+      appBar: OrnamentAppBar(title: Text(l10n.history)),
+      floatingActionButton: FloatingActionButton.extended(
         tooltip: l10n.addTransaction,
         onPressed: () => context.push('/transactions/new'),
-        child: const Icon(Icons.add),
+        icon: const Icon(Icons.add_rounded),
+        label: Text(l10n.addTransaction),
       ),
       body: RefreshIndicator(
         onRefresh: () async {
@@ -160,17 +206,15 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ? ListView(
                 children: [
                   const _SyncBanner(),
-                  Padding(
-                    padding: const EdgeInsets.all(32),
-                    child: Text(
-                      state.error == null ? l10n.noTransactions : apiErrorText(l10n, state.error!),
-                      textAlign: TextAlign.center,
-                    ),
+                  EmptyState(
+                    art: state.error == null ? EmptyArt.receipt : EmptyArt.offline,
+                    message: state.error == null ? l10n.noTransactions : apiErrorText(l10n, state.error!),
                   ),
                 ],
               )
             : ListView(
                 controller: _scroll,
+                padding: const EdgeInsets.only(bottom: 96),
                 children: [
                   const _SyncBanner(),
                   if (state.offline) ListTile(leading: const Icon(Icons.cloud_off), title: Text(l10n.offlineCached)),

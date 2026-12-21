@@ -121,7 +121,7 @@ model call (no AI usage counted). Any other request clears the context. Voice re
 ### `POST /api/v1/assistant/receipt`
 `multipart/form-data`: `image` (JPEG/PNG/WebP, ≤ `AI_MAX_IMAGE_BYTES`), `locale`, `voiceReply`, `store` (`"true"|"false"`, default
 `false`) → `200 AssistantResponse` (draft preview). Without `store=true` the image is never stored. With `store=true` (explicit consent,
-LM-111) the image is kept in R2 after a successful extraction for `RECEIPT_RETENTION_DAYS` (default 90) and the response adds
+LM-111) the image is kept in R2 after a successful extraction for `RECEIPT_RETENTION_DAYS` (default 30) and the response adds
 `"receiptId": "rcp_…"`.
 
 ### Receipts — Implemented (LM-111)

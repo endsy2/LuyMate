@@ -1,8 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/ornament_app_bar.dart';
+
 import '../../../core/money/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/ui/category_avatar.dart';
+import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/progress_ring.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../categories/data/categories_repository.dart';
 import '../../categories/presentation/category_picker.dart';
@@ -17,7 +23,7 @@ class BudgetsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final budgets = ref.watch(budgetsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.budgets)),
+      appBar: OrnamentAppBar(title: Text(l10n.budgets)),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.newBudget),
@@ -27,12 +33,20 @@ class BudgetsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(apiErrorText(l10n, e))),
         data: (all) => all.isEmpty
-            ? Center(child: Text(l10n.noBudgets))
+            ? Center(
+                child: EmptyState(art: EmptyArt.chart, message: l10n.noBudgets),
+              )
             : RefreshIndicator(
                 onRefresh: () => ref.refresh(budgetsProvider.future),
                 child: ListView(
-                  padding: const EdgeInsets.all(12),
-                  children: [for (final b in all) BudgetTile(budget: b)],
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                  children: [
+                    for (final b in all)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: BudgetTile(budget: b),
+                      ),
+                  ],
                 ),
               ),
       ),
@@ -49,53 +63,70 @@ class BudgetTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final khmer = Localizations.localeOf(context).languageCode == 'km';
-    final scheme = Theme.of(context).colorScheme;
+    final luy = context.luy;
+    final theme = Theme.of(context);
     final b = budget;
     final (color, icon, status) = switch (b.level) {
-      BudgetLevel.over => (scheme.error, Icons.error, l10n.overBudget),
-      BudgetLevel.near => (Colors.orange.shade800, Icons.warning_amber, l10n.nearBudget),
-      BudgetLevel.ok => (scheme.primary, Icons.check_circle_outline, l10n.withinBudget),
+      BudgetLevel.over => (luy.over, Icons.error, l10n.overBudget),
+      BudgetLevel.near => (luy.warn, Icons.warning_amber, l10n.nearBudget),
+      BudgetLevel.ok => (luy.ok, Icons.check_circle_outline, l10n.withinBudget),
     };
     final pct = khmer ? toKhmerDigits('${b.percentUsed}') : '${b.percentUsed}';
     final remaining = Money(b.limit.minor - b.spent.minor, b.limit.currency);
     return Card(
       key: ValueKey('budget-${b.id}'),
+      color: b.level == BudgetLevel.over ? luy.over.withValues(alpha: 0.08) : null,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Semantics(
           label: '${khmer ? b.nameKm : b.nameEn}: $status, $pct%',
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Row(
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(khmer ? b.nameKm : b.nameEn, style: Theme.of(context).textTheme.titleMedium)),
-                  Icon(icon, color: color, size: 20),
-                  const SizedBox(width: 4),
-                  Text(
-                    status,
-                    key: ValueKey('budget-status-${b.id}'),
-                    style: TextStyle(color: color),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              LinearProgressIndicator(
-                value: (b.percentUsed.clamp(0, 100)) / 100,
+              // The ring shows the share used; the level (and its colour) comes from the budget itself.
+              ProgressRing(
+                value: b.percentUsed / 100,
                 color: color,
-                minHeight: 8,
-                borderRadius: BorderRadius.circular(4),
+                size: 76,
+                center: Text('$pct%', style: theme.textTheme.titleMedium),
               ),
-              const SizedBox(height: 6),
-              Text(
-                l10n.spentOfLimit(b.spent.format(khmerDigits: khmer), b.limit.format(khmerDigits: khmer)),
-                key: ValueKey('budget-amounts-${b.id}'),
-              ),
-              Text(
-                b.level == BudgetLevel.over
-                    ? l10n.overBy(Money(-remaining.minor, remaining.currency).format(khmerDigits: khmer))
-                    : l10n.remainingAmount(remaining.format(khmerDigits: khmer)),
-                style: Theme.of(context).textTheme.bodySmall,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        CategoryAvatar(categoryKey: b.categoryKey, size: 28),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(khmer ? b.nameKm : b.nameEn, style: theme.textTheme.titleMedium)),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        Icon(icon, color: color, size: 18),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text(
+                            status,
+                            key: ValueKey('budget-status-${b.id}'),
+                            style: theme.textTheme.labelLarge?.copyWith(color: color),
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      l10n.spentOfLimit(b.spent.format(khmerDigits: khmer), b.limit.format(khmerDigits: khmer)),
+                      key: ValueKey('budget-amounts-${b.id}'),
+                    ),
+                    Text(
+                      b.level == BudgetLevel.over
+                          ? l10n.overBy(Money(-remaining.minor, remaining.currency).format(khmerDigits: khmer))
+                          : l10n.remainingAmount(remaining.format(khmerDigits: khmer)),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

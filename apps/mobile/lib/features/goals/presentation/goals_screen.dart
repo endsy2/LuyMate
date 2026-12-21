@@ -1,8 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/ornament_app_bar.dart';
+
 import '../../../core/money/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/lotus.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_service.dart';
 import '../../wallets/data/wallets_repository.dart';
@@ -17,7 +22,7 @@ class GoalsScreen extends ConsumerWidget {
     final khmer = Localizations.localeOf(context).languageCode == 'km';
     final goals = ref.watch(goalsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.goals)),
+      appBar: OrnamentAppBar(title: Text(l10n.goals)),
       floatingActionButton: FloatingActionButton.extended(
         icon: const Icon(Icons.add),
         label: Text(l10n.newGoal),
@@ -27,53 +32,88 @@ class GoalsScreen extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(apiErrorText(l10n, e))),
         data: (all) => all.isEmpty
-            ? Center(child: Text(l10n.noGoals))
+            ? Center(
+                child: EmptyState(art: EmptyArt.lotus, message: l10n.noGoals),
+              )
             : ListView(
-                padding: const EdgeInsets.all(12),
-                children: [
-                  for (final g in all)
-                    Card(
-                      key: ValueKey('goal-${g.id}'),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(g.name, style: Theme.of(context).textTheme.titleMedium),
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: g.percent / 100,
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(4),
-                              semanticsLabel: g.name,
-                              // Flutter requires a numeric value here; the label above carries the Khmer text.
-                              semanticsValue: '${g.percent}%',
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              l10n.savedOfTarget(
-                                g.saved.format(khmerDigits: khmer),
-                                g.target.format(khmerDigits: khmer),
-                              ),
-                              key: ValueKey('goal-amounts-${g.id}'),
-                            ),
-                            Align(
-                              alignment: Alignment.centerRight,
-                              child: TextButton.icon(
-                                icon: const Icon(Icons.savings_outlined),
-                                label: Text(l10n.contribute),
-                                onPressed: () => showDialog<void>(
-                                  context: context,
-                                  builder: (_) => _ContributeDialog(goal: g),
-                                ),
-                              ),
-                            ),
-                          ],
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
+                children: [for (final g in all) _GoalCard(goal: g, khmer: khmer)],
+              ),
+      ),
+    );
+  }
+}
+
+/// One goal: a lotus that blooms as the savings grow.
+class _GoalCard extends StatelessWidget {
+  const _GoalCard({required this.goal, required this.khmer});
+  final SavingsGoal goal;
+  final bool khmer;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final g = goal;
+    final done = g.percent >= 100;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Card(
+        key: ValueKey('goal-${g.id}'),
+        color: done ? theme.colorScheme.tertiary.withValues(alpha: 0.10) : null,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Lotus(progress: g.percent / 100, size: 84),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(g.name, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 8),
+                    LinearProgressIndicator(
+                      value: g.percent / 100,
+                      minHeight: 6,
+                      color: theme.colorScheme.tertiary,
+                      borderRadius: BorderRadius.circular(3),
+                      semanticsLabel: g.name,
+                      // Flutter requires a numeric value here; the label above carries the Khmer text.
+                      semanticsValue: '${g.percent}%',
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      l10n.savedOfTarget(g.saved.format(khmerDigits: khmer), g.target.format(khmerDigits: khmer)),
+                      key: ValueKey('goal-amounts-${g.id}'),
+                    ),
+                    if (done)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Text(
+                          l10n.goalReached,
+                          style: theme.textTheme.labelLarge?.copyWith(color: context.luy.ok),
                         ),
                       ),
-                    ),
-                ],
+                    if (!done)
+                      Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: TextButton.icon(
+                          icon: const Icon(Icons.savings_rounded),
+                          label: Text(l10n.contribute),
+                          onPressed: () => showDialog<void>(
+                            context: context,
+                            builder: (_) => _ContributeDialog(goal: g),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
+            ],
+          ),
+        ),
       ),
     );
   }

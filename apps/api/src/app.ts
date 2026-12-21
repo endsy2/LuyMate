@@ -15,7 +15,7 @@ import { authRoutes } from './modules/auth/auth.routes';
 import { budgetsRoutes } from './modules/budgets/budgets.routes';
 import { categoriesRoutes } from './modules/categories/categories.routes';
 import { healthRoutes } from './modules/health/health.routes';
-import { receiptsRoutes } from './modules/receipts/receipts.routes';
+import { receiptFileRoutes, receiptsRoutes } from './modules/receipts/receipts.routes';
 import { savingsRoutes } from './modules/savings/savings.routes';
 import { transactionsRoutes } from './modules/transactions/transactions.routes';
 import { transfersRoutes } from './modules/transfers/transfers.routes';
@@ -97,6 +97,7 @@ export function createApp(overrides: Partial<AssistantRouteOptions> = {}) {
   app.route('/api/v1/transfers', transfersRoutes({ now: overrides.now ?? Date.now }));
   app.route('/api/v1/savings-goals', savingsRoutes({ now: overrides.now ?? Date.now }));
   app.route('/api/v1/receipts', receiptsRoutes());
+  app.route('/api/v1/receipt-files', receiptFileRoutes());
 
   app.openAPIRegistry.registerComponent('securitySchemes', 'bearerAuth', {
     type: 'http',

@@ -38,16 +38,22 @@ class AssistantRepository {
     return AssistantResponse.fromJson(res.data!);
   });
 
-  Future<AssistantResponse> receipt(Uint8List image, {required String filename, required String locale}) =>
-      guardApi(() async {
-        final form = FormData.fromMap({
-          'image': MultipartFile.fromBytes(image, filename: filename),
-          'locale': locale,
-          'voiceReply': 'false',
-        });
-        final res = await _dio.post<Map<String, dynamic>>('/api/v1/assistant/receipt', data: form);
-        return AssistantResponse.fromJson(res.data!);
-      });
+  /// [store] is the user's explicit consent to keep the photo on the server (LM-111); off by default.
+  Future<AssistantResponse> receipt(
+    Uint8List image, {
+    required String filename,
+    required String locale,
+    bool store = false,
+  }) => guardApi(() async {
+    final form = FormData.fromMap({
+      'image': MultipartFile.fromBytes(image, filename: filename),
+      'locale': locale,
+      'voiceReply': 'false',
+      'store': '$store',
+    });
+    final res = await _dio.post<Map<String, dynamic>>('/api/v1/assistant/receipt', data: form);
+    return AssistantResponse.fromJson(res.data!);
+  });
 
   Future<ConfirmResult> confirm(String draftId, {required String locale, bool voiceReply = false}) =>
       guardApi(() async {

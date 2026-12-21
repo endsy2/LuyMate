@@ -251,6 +251,27 @@ void main() {
     expect((await db.transactions()).map((t) => t.id), ['new']);
   });
 
+  test('N8: a row deleted while the next page loads stays deleted', () async {
+    final tx = _GatedTx();
+    final c = ProviderContainer(
+      overrides: [
+        appDatabaseProvider.overrideWithValue(memoryDb()),
+        transactionsRepositoryProvider.overrideWithValue(tx),
+      ],
+    );
+    addTearDown(c.dispose);
+    c.listen(historyControllerProvider, (_, _) {});
+    await Future<void>.delayed(Duration.zero);
+    tx.gates[0].complete(TxnPage([_row('a'), _row('b')], 'next'));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final ctrl = c.read(historyControllerProvider.notifier);
+    final more = ctrl.loadMore();
+    await ctrl.delete('a');
+    tx.gates[1].complete(TxnPage([_row('c')], null));
+    await more;
+    expect(c.read(historyControllerProvider).items.map((t) => t.id), ['b', 'c']);
+  });
+
   test('a reply that arrives after the chat was reset is dropped', () async {
     final repo = _LateChat();
     final c = ProviderContainer(overrides: [assistantRepositoryProvider.overrideWithValue(repo)]);
@@ -348,6 +369,9 @@ class _GatedTx extends TransactionsRepository {
     gates.add(Completer<TxnPage>());
     return gates.last.future;
   }
+
+  @override
+  Future<void> delete(String id) async {}
 }
 
 class _GatedRecorder extends VoiceRecorder {

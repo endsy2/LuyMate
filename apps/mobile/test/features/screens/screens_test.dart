@@ -6,6 +6,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:luymate/core/db/app_database.dart';
 import 'package:luymate/app/app.dart';
+import 'package:luymate/core/dates/friendly_date.dart';
 import 'package:luymate/core/money/money.dart';
 import 'package:luymate/core/network/api_client.dart';
 import 'package:luymate/features/categories/data/categories_repository.dart';
@@ -180,12 +181,12 @@ void main() {
         const HistoryScreen(),
         overrides: [...baseOverrides, transactionsRepositoryProvider.overrideWithValue(repo)],
       );
-      expect(find.text('២០២៦-១២-១៨'), findsOneWidget);
+      expect(find.text(friendlyDate('2026-12-18', today: phnomPenhToday(), khmer: true)), findsOneWidget);
       // Income is not part of the spending total; KHR and USD are listed separately.
       expect(find.text(r'១២,០០០ ៛ · $២.០០'), findsOneWidget);
       await tester.pumpAndSettle();
       expect(repo.cursors, [null, 'cursor1']);
-      expect(find.text('២០២៦-១២-១៧'), findsOneWidget);
+      expect(find.text(friendlyDate('2026-12-17', today: phnomPenhToday(), khmer: true)), findsOneWidget);
       expect(find.text('៣,០០០ ៛'), findsWidgets);
     });
 

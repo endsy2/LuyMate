@@ -27,7 +27,7 @@ Device registration is prototype-only.
 - LM-010
 
 ## Acceptance criteria
-- [ ] Decision recorded in docs/DECISIONS.md with user approval
+- [x] Decision recorded in docs/DECISIONS.md with user approval (D-010, phone + SMS OTP, 2026-12-20)
 - [ ] Account can be recovered on a new device (test plan)
 
 ## Technical requirements
@@ -44,4 +44,4 @@ Device registration is prototype-only.
 - Product decision required (blocking)
 
 ## Completion evidence
-_Not started._
+_2026-12-20: decision recorded (D-010). Implementation not started: needs an SMS provider choice and cost approval; build against a mock SMS sender first._

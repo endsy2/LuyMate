@@ -1,10 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import '../../wallets/data/wallets_repository.dart';
+import '../../transactions/presentation/transaction_form_screen.dart' show phnomPenhToday;
+import '../../../core/dates/friendly_date.dart';
 
 import '../../../core/categories/category_names.dart';
 import '../../../core/money/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/theme/palette.dart';
+import '../../../core/ui/category_avatar.dart';
+import '../../../core/ui/empty_state.dart';
+import '../../../core/ui/lotus.dart';
+import '../../../core/ui/receipt_card.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/assistant_controller.dart';
 import '../data/models/assistant_models.dart';
@@ -42,7 +50,13 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
     final voiceReply = ref.watch(voiceReplyProvider);
     return Scaffold(
       appBar: AppBar(
-        title: Text(l10n.assistantTitle),
+        title: Row(
+          children: [
+            const _LuyAvatar(),
+            const SizedBox(width: 10),
+            Flexible(child: Text(l10n.assistantTitle)),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: voiceReply ? l10n.muteReplies : l10n.unmuteReplies,
@@ -56,15 +70,19 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           Expanded(
             child: state.entries.isEmpty
                 ? Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Text(l10n.assistantHint, textAlign: TextAlign.center),
+                    child: SingleChildScrollView(
+                      child: EmptyState(art: EmptyArt.lotus, message: l10n.assistantHint),
                     ),
                   )
+                // Reversed so the list is anchored at the newest message and follows the conversation.
                 : ListView.builder(
+                    reverse: true,
                     padding: const EdgeInsets.all(12),
                     itemCount: state.entries.length,
-                    itemBuilder: (context, i) => _EntryView(index: i, entry: state.entries[i]),
+                    itemBuilder: (context, i) {
+                      final index = state.entries.length - 1 - i;
+                      return _EntryView(index: index, entry: state.entries[index]);
+                    },
                   ),
           ),
           if (state.sending) const LinearProgressIndicator(),
@@ -76,6 +94,7 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 children: [
                   Expanded(
                     child: TextField(
+                      // Pill-shaped composer; the theme supplies the filled look.
                       key: const ValueKey('assistant-input'),
                       controller: _input,
                       enabled: !state.sending,
@@ -85,16 +104,20 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       onSubmitted: (_) => _send(),
                       decoration: InputDecoration(
                         hintText: l10n.assistantInputHint,
-                        border: const OutlineInputBorder(),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(28),
+                          borderSide: BorderSide.none,
+                        ),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                       ),
                     ),
                   ),
                   const ReceiptButton(),
                   const VoiceInputButton(),
-                  IconButton(
+                  IconButton.filled(
                     key: const ValueKey('assistant-send'),
                     tooltip: l10n.send,
-                    icon: const Icon(Icons.send),
+                    icon: const Icon(Icons.send_rounded),
                     onPressed: state.sending ? null : _send,
                   ),
                 ],
@@ -117,7 +140,11 @@ class _EntryView extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     if (entry.fromUser) {
-      return _Bubble(alignEnd: true, color: theme.colorScheme.primaryContainer, child: Text(entry.text!));
+      return _Bubble(
+        alignEnd: true,
+        color: theme.colorScheme.primary,
+        child: Text(entry.text!, style: TextStyle(color: theme.colorScheme.onPrimary)),
+      );
     }
     if (entry.error != null) {
       return _Bubble(
@@ -139,10 +166,10 @@ class _EntryView extends ConsumerWidget {
     if (entry.response == null) {
       // Confirmation after saving.
       return _Bubble(
-        color: theme.colorScheme.secondaryContainer,
+        color: context.luy.ok.withValues(alpha: 0.14),
         child: Row(
           children: [
-            const Icon(Icons.check_circle_outline),
+            Icon(Icons.check_circle_rounded, color: context.luy.ok),
             const SizedBox(width: 8),
             Expanded(child: Text(entry.text!)),
             if (entry.audio != null) AudioReplyButton(audio: entry.audio!, autoplay: true),
@@ -151,22 +178,36 @@ class _EntryView extends ConsumerWidget {
       );
     }
     final res = entry.response!;
+    final audioNote = res.audioError != null && res.audio == null && ref.watch(voiceReplyProvider)
+        ? Text(l10n.audioUnavailable, style: theme.textTheme.bodySmall)
+        : null;
+    if (res.draft != null) {
+      // A draft is shown as a paper receipt the user signs off with "confirm".
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ReceiptCard(
+              child: _PreviewCard(index: index, entry: entry),
+            ),
+            ?audioNote,
+          ],
+        ),
+      );
+    }
     return _Bubble(
-      color: theme.colorScheme.surfaceContainerHigh,
+      color: theme.colorScheme.surfaceContainer,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (res.draft == null)
-            Row(
-              children: [
-                Expanded(child: Text(res.message.text)),
-                if (res.audio != null) AudioReplyButton(audio: res.audio!, autoplay: true),
-              ],
-            )
-          else
-            _PreviewCard(index: index, entry: entry),
-          if (res.audioError != null && res.audio == null && ref.watch(voiceReplyProvider))
-            Text(l10n.audioUnavailable, style: theme.textTheme.bodySmall),
+          Row(
+            children: [
+              Expanded(child: Text(res.message.text)),
+              if (res.audio != null) AudioReplyButton(audio: res.audio!, autoplay: true),
+            ],
+          ),
+          ?audioNote,
         ],
       ),
     );
@@ -185,11 +226,26 @@ class _PreviewCard extends ConsumerWidget {
     final draft = entry.response!.draft!;
     final status = entry.draftStatus!;
     final controller = ref.read(assistantControllerProvider.notifier);
+    final today = phnomPenhToday();
+    final wallets = ref.watch(walletsProvider).value ?? const <Wallet>[];
+    // "ថ្ងៃនេះ · សាច់ប្រាក់ រៀល": when, and which wallet the money comes from.
+    String detail(String localDate, String walletId) {
+      final when = friendlyDate(localDate, today: today, khmer: khmer);
+      final wallet = wallets.where((w) => w.id == walletId).firstOrNull?.name;
+      return wallet == null ? when : '$when · $wallet';
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.reviewAndConfirm, style: Theme.of(context).textTheme.titleSmall),
-        const SizedBox(height: 4),
+        Row(
+          children: [
+            const Icon(Icons.receipt_long_rounded, size: 20),
+            const SizedBox(width: 8),
+            Expanded(child: Text(l10n.reviewAndConfirm, style: Theme.of(context).textTheme.titleMedium)),
+          ],
+        ),
+        const DashedDivider(),
         if (draft.kind == DraftKind.transfer && draft.transfer != null)
           ListTile(
             dense: true,
@@ -211,7 +267,7 @@ class _PreviewCard extends ConsumerWidget {
                     ),
               key: ValueKey('preview-$index-${draft.kind.name}'),
             ),
-            subtitle: Text(khmer ? toKhmerDigits(draft.target!.localDate) : draft.target!.localDate),
+            subtitle: Text(detail(draft.target!.localDate, draft.target!.walletId)),
           ),
         // One line per item; each keeps its own currency.
         if (draft.kind == DraftKind.transactions)
@@ -219,8 +275,9 @@ class _PreviewCard extends ConsumerWidget {
             ListTile(
               dense: true,
               contentPadding: EdgeInsets.zero,
+              leading: CategoryAvatar(categoryKey: t.categoryKey, size: 36),
               title: Text(previewLine(t, l10n, khmer: khmer), key: ValueKey('preview-$index-$i')),
-              subtitle: Text(khmer ? toKhmerDigits(t.localDate) : t.localDate),
+              subtitle: Text(detail(t.localDate, t.walletId), key: ValueKey('preview-$index-$i-detail')),
               trailing: status == DraftStatus.pending
                   ? IconButton(
                       tooltip: l10n.edit,
@@ -229,19 +286,40 @@ class _PreviewCard extends ConsumerWidget {
                     )
                   : null,
             ),
-        const SizedBox(height: 8),
+        const DashedDivider(),
+        const SizedBox(height: 4),
         switch (status) {
           _ when !_hasDetails(draft) => Text(l10n.errorGeneric),
-          DraftStatus.pending || DraftStatus.confirming || DraftStatus.editing => FilledButton.icon(
-            key: ValueKey('confirm-$index'),
-            icon: status != DraftStatus.pending
-                ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Icon(Icons.check),
-            label: Text(l10n.confirm),
-            onPressed: status == DraftStatus.pending ? () => controller.confirm(index) : null,
+          DraftStatus.pending || DraftStatus.confirming || DraftStatus.editing => Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  key: ValueKey('discard-$index'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  onPressed: status == DraftStatus.pending ? () => controller.discard(index) : null,
+                  child: Text(l10n.discard),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                flex: 2,
+                child: FilledButton.icon(
+                  key: ValueKey('confirm-$index'),
+                  icon: status != DraftStatus.pending
+                      ? const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.check),
+                  label: Text(l10n.confirm),
+                  style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+                  onPressed: status == DraftStatus.pending ? () => controller.confirm(index) : null,
+                ),
+              ),
+            ],
           ),
-          DraftStatus.confirmed => Text(l10n.saved, key: ValueKey('saved-$index')),
+          DraftStatus.confirmed => Center(
+            child: StampMark(key: ValueKey('saved-$index'), label: l10n.saved),
+          ),
           DraftStatus.expired => Text(l10n.errorDraftExpired, key: ValueKey('expired-$index')),
+          DraftStatus.discarded => Text(l10n.draftDiscarded, key: ValueKey('discarded-$index')),
         },
       ],
     );
@@ -364,15 +442,53 @@ class _Bubble extends StatelessWidget {
   final bool alignEnd;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: alignEnd ? Alignment.centerRight : Alignment.centerLeft,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.85),
-      child: Card(
-        color: color,
+  Widget build(BuildContext context) {
+    const r = Radius.circular(22);
+    const tail = Radius.circular(6);
+    final bubble = ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.78),
+      child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
-        child: Padding(padding: const EdgeInsets.all(12), child: child),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.only(
+            topLeft: r,
+            topRight: r,
+            bottomLeft: alignEnd ? r : tail,
+            bottomRight: alignEnd ? tail : r,
+          ),
+        ),
+        child: child,
       ),
+    );
+    return Row(
+      mainAxisAlignment: alignEnd ? MainAxisAlignment.end : MainAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        if (!alignEnd) ...[const _LuyAvatar(size: 28), const SizedBox(width: 6)],
+        Flexible(child: bubble),
+      ],
+    );
+  }
+}
+
+/// LuyMate's little lotus face, next to its messages.
+class _LuyAvatar extends StatelessWidget {
+  const _LuyAvatar({this.size = 36});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Container(
+      width: size,
+      height: size,
+      padding: EdgeInsets.all(size * 0.08),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Theme.of(context).colorScheme.secondary.withValues(alpha: 0.3),
+      ),
+      child: Lotus(progress: 1, size: size * 0.84),
     ),
   );
 }

@@ -52,6 +52,10 @@
   "voiceStart": "និយាយ",
   "errorAudioTooLarge": "ការថតវែងពេក។ សូមនិយាយក្រោមមួយនាទី។",
   "errorAudioUnsupported": "ទម្រង់សំឡេងនេះមិនត្រូវបានគាំទ្រទេ។",
+  "navHome": "ទំព័រដើម",
+  "more": "ច្រើនទៀត",
+  "recent": "ថ្មីៗ",
+  "seeAll": "មើលទាំងអស់",
   "openAssistant": "បើកជំនួយការ",
   "wallets": "កាបូប",
   "wallet": "កាបូប",
@@ -89,6 +93,10 @@
   "chooseFromGallery": "ជ្រើសពីវិចិត្រសាល",
   "cameraPermissionTitle": "ត្រូវការកាមេរ៉ា",
   "cameraPermissionBody": "LuyMate ត្រូវការកាមេរ៉ា ដើម្បីអានវិក្កយបត្ររបស់អ្នក។ អ្នកអាចអនុញ្ញាតនៅក្នុងការកំណត់ ឬបញ្ចូលប្រតិបត្តិការដោយដៃ។",
+  "keepReceiptTitle": "រក្សារូបនេះទុកទេ?",
+  "keepReceiptBody": "LuyMate អាចរក្សារូបវិក្កយបត្រទុករយៈពេល ៣០ ថ្ងៃ ដើម្បីឱ្យអ្នកមើលវាម្តងទៀតបាន។ រូបនឹងត្រូវលុបបន្ទាប់ពីនោះ ឬនៅពេលអ្នកលុបគណនីរបស់អ្នក។",
+  "keepReceiptYes": "រក្សាទុក ៣០ ថ្ងៃ",
+  "keepReceiptNo": "កុំរក្សាទុក",
   "receiptTooLarge": "រូបភាពធំពេក។ សូមសាកល្បងរូបផ្សេង។",
   "savedOffline": "បានរក្សាទុកលើទូរស័ព្ទ។ នឹងធ្វើសមកាលកម្មពេលមានអ៊ីនធឺណិតវិញ។",
   "offlineCached": "គ្មានអ៊ីនធឺណិត៖ បង្ហាញទិន្នន័យដែលបានរក្សាទុកចុងក្រោយ។",
@@ -110,6 +118,7 @@
   "overBy": "លើស {amount}",
   "goals": "គោលដៅសន្សំ",
   "newGoal": "គោលដៅថ្មី",
+  "goalReached": "អបអរសាទរ! អ្នកសន្សំបានគ្រប់ហើយ",
   "noGoals": "មិនទាន់មានគោលដៅសន្សំទេ",
   "goalName": "ឈ្មោះគោលដៅ",
   "target": "គោលដៅ",
@@ -117,5 +126,6 @@
   "savedOfTarget": "សន្សំបាន {saved} ក្នុងចំណោម {target}",
   "transferPreview": "ផ្ទេរ {amount} ពី {from} ទៅ {to}",
   "willDelete": "លុប៖ {item}",
-  "willChange": "កែ៖ {before} → {after}"
+  "willChange": "កែ៖ {before} → {after}",
+  "draftDiscarded": "បានបោះចោល។ មិនបានរក្សាទុកអ្វីទេ។"
 }

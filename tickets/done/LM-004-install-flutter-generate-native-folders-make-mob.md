@@ -80,3 +80,6 @@ The shell was hand-written without a Flutter SDK (KI-01).
   ចំណាយថ្ងៃនេះ, $0.00 / 0 ៛ and server status ដំណើរការ; Khmer renders without tofu (system font; Noto Sans Khmer is LM-005).
 - `android/local.properties` is git-ignored (`android/.gitignore`). iOS build NOT VERIFIED: Xcode incomplete, no CocoaPods.
 - Remaining criterion: commit `android/` and `ios/` — waiting for commit approval. Ticket in `review/` until then.
+
+### 2026-12-20
+User approved the first commit. Committed as `294a424`, after a secret scan (no keys, no files over 1 MB; `.dev.vars` and `local.properties` are git-ignored).

@@ -62,6 +62,10 @@
   "voiceStart": "Speak",
   "errorAudioTooLarge": "The recording is too long. Please keep it under one minute.",
   "errorAudioUnsupported": "This recording format isn't supported.",
+  "navHome": "Home",
+  "more": "More",
+  "recent": "Recent",
+  "seeAll": "See all",
   "openAssistant": "Open the assistant",
   "wallets": "Wallets",
   "wallet": "Wallet",
@@ -99,6 +103,10 @@
   "chooseFromGallery": "Choose from gallery",
   "cameraPermissionTitle": "Camera needed",
   "cameraPermissionBody": "LuyMate needs the camera to read your receipt. You can allow it in Settings, or enter the transaction manually.",
+  "keepReceiptTitle": "Keep this photo?",
+  "keepReceiptBody": "LuyMate can keep the receipt photo for 30 days so you can look at it again. It is deleted after that, or when you delete your account.",
+  "keepReceiptYes": "Keep for 30 days",
+  "keepReceiptNo": "Don't keep",
   "receiptTooLarge": "That image is too large. Please try another photo.",
   "savedOffline": "Saved on this phone. It will sync when you're back online.",
   "offlineCached": "Offline: showing the last saved data.",
@@ -158,6 +166,7 @@
   },
   "goals": "Savings goals",
   "newGoal": "New goal",
+  "goalReached": "Congratulations! You reached your goal",
   "noGoals": "No savings goals yet",
   "goalName": "Goal name",
   "target": "Target",
@@ -205,5 +214,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "draftDiscarded": "Discarded. Nothing was saved."
 }

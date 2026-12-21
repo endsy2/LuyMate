@@ -2,6 +2,13 @@
 
 Newest first. One entry per decision: context → decision → consequences. Long-form ADRs go in `decisions/`.
 
+## D-010 — 2026-12-20 — Production sign-in: phone number + SMS one-time code (user decision)
+Chosen by the user over Google sign-in and email links: phone numbers are what Cambodian users expect, and an
+account can be recovered on a new device with the same number. Cost: every code is a paid SMS, so the SMS provider
+is a vendor boundary (mock by default, like the AI provider) and no paid provider is wired in until the user picks
+one and approves its cost. Privacy: store the phone number in E.164 form; codes are hashed, expire after 5 minutes,
+allow 5 attempts, and are rate-limited per number and per IP. Implementation not started (LM-014).
+
 ## D-009 — 2026-12-18 — Canonical agent config in `.agents/`, generated copies for each tool
 Claude Code and Codex read different locations and formats. Roles (`.agents/roles/*.md`) and skills
 (`.agents/skills/*/SKILL.md`) are the single source; `scripts/sync-ai-config.mjs` generates `.claude/agents/*.md`,

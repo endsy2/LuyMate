@@ -39,7 +39,7 @@ export const configSchema = z
     AI_RETRY_BASE_MS: int(0, 10_000).default(300),
 
     /** Days a consented receipt image is kept in R2 before the scheduled purge (LM-111). */
-    RECEIPT_RETENTION_DAYS: int(1, 365).default(90),
+    RECEIPT_RETENTION_DAYS: int(1, 365).default(30),
 
     AUTH_REGISTER_PER_IP_HOUR: int(1, 10_000).default(20),
     /** Requests per minute per user (or per IP when unauthenticated) on /api/v1/* (LM-131). */

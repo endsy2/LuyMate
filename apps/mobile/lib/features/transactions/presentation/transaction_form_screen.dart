@@ -1,9 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/ornament_app_bar.dart';
+
 import '../../../core/categories/category_names.dart';
 import '../../../core/money/money.dart';
 import '../../../core/network/api_exception.dart';
+import '../../../core/ui/category_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../auth/data/auth_service.dart';
 import '../../categories/data/categories_repository.dart';
@@ -121,7 +124,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         : categories.where((c) => c.key == _categoryKey).firstOrNull?.name(khmer: khmer) ??
               categoryName(_categoryKey!, khmer: khmer);
     return Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? l10n.addTransaction : l10n.editTransaction)),
+      appBar: OrnamentAppBar(title: Text(widget.existing == null ? l10n.addTransaction : l10n.editTransaction)),
       body: wallets.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(apiErrorText(l10n, e))),
@@ -160,20 +163,29 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   _walletId = v;
                 }),
               ),
+              const SizedBox(height: 12),
+              // The amount is the hero of this form: big digits, currency from the chosen wallet.
               TextField(
                 key: const ValueKey('form-amount'),
                 controller: _amount,
+                textAlign: TextAlign.center,
+                style: Theme.of(
+                  context,
+                ).textTheme.headlineMedium?.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                 // Riel has no decimals: the keypad offers a decimal point only for USD.
                 keyboardType: TextInputType.numberWithOptions(decimal: wallet?.currency == Currency.usd),
                 decoration: InputDecoration(
                   labelText: l10n.amount,
                   suffixText: wallet?.currency.symbol,
                   errorText: _amountError,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                 ),
               ),
+              const SizedBox(height: 8),
               ListTile(
                 key: const ValueKey('form-category'),
                 contentPadding: EdgeInsets.zero,
+                leading: CategoryAvatar(categoryKey: _categoryKey),
                 title: Text(l10n.category),
                 subtitle: Text(categoryLabel),
                 trailing: const Icon(Icons.chevron_right),
@@ -186,7 +198,8 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                 contentPadding: EdgeInsets.zero,
                 title: Text(l10n.date),
                 subtitle: Text(khmer ? toKhmerDigits(_date) : _date),
-                trailing: const Icon(Icons.calendar_today_outlined),
+                leading: const Icon(Icons.calendar_month_rounded),
+                trailing: const Icon(Icons.chevron_right),
                 onTap: _pickDate,
               ),
               TextField(
@@ -199,10 +212,12 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Text(_formError!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
                 ),
-              FilledButton(
+              const SizedBox(height: 8),
+              FilledButton.icon(
                 key: const ValueKey('form-save'),
                 onPressed: _saving ? null : () => _save(all),
-                child: Text(l10n.save),
+                icon: const Icon(Icons.check_rounded),
+                label: Text(l10n.save),
               ),
             ],
           );

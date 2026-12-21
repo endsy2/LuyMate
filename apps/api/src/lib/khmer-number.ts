@@ -99,6 +99,8 @@ export function parseMoneyText(raw: string): ParsedMoney | null {
     if (value >= 100 * SCALE || value % SCALE !== 0) return null;
     return { amount: scaledToDecimal(value / 100), currency: 'USD', ambiguous };
   }
+  // "ដុល្លារ 50 សេន" alone: is 50 dollars or cents? Never guess.
+  if (rest.length === 0 && hasCents && currency === 'USD') ambiguous = true;
   if (rest.length > 0 && hasCents && currency === 'USD') {
     const cents = evaluate(rest);
     if (cents === null || cents >= 100 * SCALE || cents % SCALE !== 0) return null;
@@ -236,6 +238,7 @@ const clean = (text: string) =>
 
 const starts = (re: RegExp) => new RegExp(`^\\s*(?:${re.source})`, 'i');
 const JOINER = '\\s*,?\\s*(?:and|និង)?\\s*';
+const WORDS_RE = WORDS.join('|');
 const ANY_NUMBER = `(?:\\d+|(?:(?:${WORDS.join('|')})\\s*)+)`;
 /** "… 50 cents" right after a dollar amount, and "2 dollars and …" right before a cents amount. */
 const CENTS_NEXT = new RegExp(
@@ -292,6 +295,11 @@ export function findMoneySpan(sourceRaw: string, spanRaw: string): SpanInSource 
   const signature = (groups: Located[][]) => JSON.stringify(groups.map(value));
   const wanted = signature(readable(spanGroups));
   const spanCurrencies = detectCurrencies(span);
+  const markers = [USD_MARKERS, KHR_MARKERS, CENT_MARKERS].flatMap((re) =>
+    [...source.matchAll(new RegExp(re.source, 'gi'))].map(
+      (m) => [m.index, m.index + m[0].length] as const,
+    ),
+  );
 
   // Compare without spaces, remembering where each character came from.
   const index: number[] = [];
@@ -301,6 +309,13 @@ export function findMoneySpan(sourceRaw: string, spanRaw: string): SpanInSource 
   for (let at = compact.indexOf(needle); at !== -1; at = compact.indexOf(needle, at + 1)) {
     const start = index[at]!;
     const end = index[at + needle.length - 1]! + 1;
+    // Never inside a word: a Khmer vowel or sign cannot start or follow a span, and a currency word
+    // ("ដុល្លារ") is either quoted whole or not at all.
+    if (/^\p{M}/u.test(source.slice(start)) || /^\p{M}/u.test(source.slice(end))) continue;
+    // Nor inside an English word: "1 dollars an" of "1 dollars and 50 cents".
+    if (/[a-z]/.test(source[start - 1] ?? '') && /[a-z]/.test(source[start]!)) continue;
+    if (/[a-z]/.test(source[end - 1]!) && /[a-z]/.test(source[end] ?? '')) continue;
+    if (markers.some(([s, e]) => s < end && e > start && (s < start || e > end))) continue;
     const touched = numbers.filter((g) => g[0]!.start < end && g[g.length - 1]!.end > start);
     const whole = touched.every((g) => g[0]!.start >= start && g[g.length - 1]!.end <= end);
     if (!whole || signature(touched) !== wanted) continue;
@@ -314,6 +329,14 @@ export function findMoneySpan(sourceRaw: string, spanRaw: string): SpanInSource 
     if (HALF_NEXT.test(after)) continue;
     const spanHasCents = CENT_MARKERS.test(span);
     if (!spanHasCents && CENTS_NEXT.test(after)) continue; // "2 dollars" of "2 dollars 50 cents"
+    // "ដុល្លារ 50" of "1 ដុល្លារ 50 សេន": 50 is cents, and the currency word belongs to the 1 before it.
+    if (!spanHasCents && starts(CENT_MARKERS).test(after)) continue;
+    if (
+      /^\s*[^\s$៛\d]/.test(span) &&
+      starts(new RegExp(`${USD_MARKERS.source}|${KHR_MARKERS.source}`, 'i')).test(span)
+    ) {
+      if (new RegExp(`(?:\\d|${WORDS_RE})\\s*$`).test(before)) continue;
+    }
     if (spanHasCents && !USD_MARKERS.test(span) && DOLLARS_BEFORE.test(before)) continue;
     // "three thousand" of "ពីរបីពាន់" (two or three thousand): a range, not an amount.
     const first = touched[0]!;

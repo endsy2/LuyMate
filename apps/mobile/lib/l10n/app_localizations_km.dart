@@ -168,6 +168,18 @@ class AppLocalizationsKm extends AppLocalizations {
   String get errorAudioUnsupported => 'ទម្រង់សំឡេងនេះមិនត្រូវបានគាំទ្រទេ។';
 
   @override
+  String get navHome => 'ទំព័រដើម';
+
+  @override
+  String get more => 'ច្រើនទៀត';
+
+  @override
+  String get recent => 'ថ្មីៗ';
+
+  @override
+  String get seeAll => 'មើលទាំងអស់';
+
+  @override
   String get openAssistant => 'បើកជំនួយការ';
 
   @override
@@ -281,6 +293,19 @@ class AppLocalizationsKm extends AppLocalizations {
       'LuyMate ត្រូវការកាមេរ៉ា ដើម្បីអានវិក្កយបត្ររបស់អ្នក។ អ្នកអាចអនុញ្ញាតនៅក្នុងការកំណត់ ឬបញ្ចូលប្រតិបត្តិការដោយដៃ។';
 
   @override
+  String get keepReceiptTitle => 'រក្សារូបនេះទុកទេ?';
+
+  @override
+  String get keepReceiptBody =>
+      'LuyMate អាចរក្សារូបវិក្កយបត្រទុករយៈពេល ៣០ ថ្ងៃ ដើម្បីឱ្យអ្នកមើលវាម្តងទៀតបាន។ រូបនឹងត្រូវលុបបន្ទាប់ពីនោះ ឬនៅពេលអ្នកលុបគណនីរបស់អ្នក។';
+
+  @override
+  String get keepReceiptYes => 'រក្សាទុក ៣០ ថ្ងៃ';
+
+  @override
+  String get keepReceiptNo => 'កុំរក្សាទុក';
+
+  @override
   String get receiptTooLarge => 'រូបភាពធំពេក។ សូមសាកល្បងរូបផ្សេង។';
 
   @override
@@ -355,6 +380,9 @@ class AppLocalizationsKm extends AppLocalizations {
   String get newGoal => 'គោលដៅថ្មី';
 
   @override
+  String get goalReached => 'អបអរសាទរ! អ្នកសន្សំបានគ្រប់ហើយ';
+
+  @override
   String get noGoals => 'មិនទាន់មានគោលដៅសន្សំទេ';
 
   @override
@@ -385,4 +413,7 @@ class AppLocalizationsKm extends AppLocalizations {
   String willChange(String before, String after) {
     return 'កែ៖ $before → $after';
   }
+
+  @override
+  String get draftDiscarded => 'បានបោះចោល។ មិនបានរក្សាទុកអ្វីទេ។';
 }

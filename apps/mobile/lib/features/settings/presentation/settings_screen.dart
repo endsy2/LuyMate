@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable, ProviderOrFamily;
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/ui/ornament_app_bar.dart';
+
 import '../../../app/refresh.dart';
 import '../../../core/db/app_database.dart';
 import '../../assistant/application/assistant_controller.dart';
@@ -94,29 +96,68 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(localeControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
+      appBar: OrnamentAppBar(title: Text(l10n.settings)),
       body: ListView(
+        padding: const EdgeInsets.all(16),
         children: [
-          RadioGroup<String>(
-            groupValue: current.languageCode,
-            onChanged: (code) => controller.select(Locale(code!)),
-            child: Column(
-              children: [
-                ListTile(title: Text(l10n.language, style: Theme.of(context).textTheme.titleMedium)),
-                RadioListTile<String>(value: 'km', title: Text(l10n.languageKhmer)),
-                RadioListTile<String>(value: 'en', title: Text(l10n.languageEnglish)),
-              ],
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      _TintedIcon(icon: Icons.translate_rounded, color: Theme.of(context).colorScheme.primary),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(l10n.language, style: Theme.of(context).textTheme.titleMedium)),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<String>(
+                      showSelectedIcon: false,
+                      segments: [
+                        ButtonSegment(value: 'km', label: Text(l10n.languageKhmer)),
+                        ButtonSegment(value: 'en', label: Text(l10n.languageEnglish)),
+                      ],
+                      selected: {current.languageCode},
+                      onSelectionChanged: (s) => controller.select(Locale(s.first)),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const Divider(),
-          ListTile(
-            key: const ValueKey('delete-account'),
-            leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
-            title: Text(l10n.deleteAccountTitle),
-            onTap: () => _confirmDelete(context, ref),
+          const SizedBox(height: 16),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              key: const ValueKey('delete-account'),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              leading: _TintedIcon(icon: Icons.delete_forever_rounded, color: Theme.of(context).colorScheme.error),
+              title: Text(l10n.deleteAccountTitle, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => _confirmDelete(context, ref),
+            ),
           ),
         ],
       ),
     );
   }
+}
+
+class _TintedIcon extends StatelessWidget {
+  const _TintedIcon({required this.icon, required this.color});
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 40,
+    height: 40,
+    decoration: BoxDecoration(color: color.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(12)),
+    child: Icon(icon, color: color, size: 22),
+  );
 }

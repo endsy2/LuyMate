@@ -6,7 +6,7 @@ import '../../settings/application/locale_controller.dart';
 import '../data/assistant_repository.dart';
 import '../data/models/assistant_models.dart';
 
-enum DraftStatus { pending, editing, confirming, confirmed, expired }
+enum DraftStatus { pending, editing, confirming, confirmed, expired, discarded }
 
 /// One line in the conversation: the user's words, an assistant reply, or an error.
 class ChatEntry {
@@ -128,6 +128,13 @@ class AssistantController extends Notifier<AssistantState> {
         _add(ChatEntry.error(e));
       }
     }
+  }
+
+  /// Drops a pending draft without saving anything. There is no server call: drafts expire there on their own.
+  void discard(int index) {
+    final entry = state.entries[index];
+    if (entry.draftStatus != DraftStatus.pending) return;
+    _replace(index, entry.withDraft(DraftStatus.discarded));
   }
 
   /// LM-051: save edited items of a pending draft.

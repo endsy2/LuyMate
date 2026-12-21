@@ -33,7 +33,7 @@ void main() {
     expect(find.text('ចំណាយថ្ងៃនេះ'), findsOneWidget);
     expect(find.text('១២,០០០ ៛'), findsOneWidget);
     expect(find.text(r'$២.០០'), findsOneWidget);
-    expect(find.text('ដំណើរការ'), findsOneWidget);
+    expect(find.text('ដំណើរការ'), findsNothing, reason: 'the server line only shows when something is wrong');
 
     await tester.tap(find.byIcon(Icons.settings_outlined));
     await tester.pumpAndSettle();

@@ -49,7 +49,11 @@ class HistoryController extends Notifier<HistoryState> {
       if (!r.mounted) return;
       if (s.cursor == null) await r.read(appDatabaseProvider).saveTransactions(page.items);
       if (!r.mounted) return;
-      state = HistoryState(items: [...state.items, ...page.items], cursor: page.nextCursor, done: page.nextCursor == null);
+      state = HistoryState(
+        items: [...state.items, ...page.items],
+        cursor: page.nextCursor,
+        done: page.nextCursor == null,
+      );
     } on NetworkException catch (e) {
       if (!r.mounted) return;
       final cached = state.items.isEmpty ? await r.read(appDatabaseProvider).transactions() : const <Txn>[];

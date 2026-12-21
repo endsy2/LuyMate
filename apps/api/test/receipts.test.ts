@@ -53,7 +53,7 @@ describe('receipt storage with consent (LM-111)', () => {
       size_bytes: jpeg.length,
       draft_id: (res.draft as { id: string }).id,
       consent_at: NOW,
-      retention_until: NOW + 90 * DAY,
+      retention_until: NOW + 30 * DAY,
     });
     expect(await objectCount()).toBe(1);
   });
@@ -67,6 +67,39 @@ describe('receipt storage with consent (LM-111)', () => {
     expect(new Uint8Array(await mine.arrayBuffer())).toEqual(jpeg);
     expect((await getImage(receiptId!, 'bob')).status).toBe(404);
     expect((await client.request(`/api/v1/receipts/${receiptId}`)).status).toBe(401);
+  });
+
+  it('signed links open only that receipt, without a bearer token', async () => {
+    const { receiptId } = await upload('true');
+    const { receiptId: bobs } = await upload('true', 'bob');
+    expect((await client.call('POST', `/api/v1/receipts/${bobs}/link`, 'alice')).status).toBe(404);
+    const res = await client.call('POST', `/api/v1/receipts/${receiptId}/link`, 'alice');
+    expect(res.status).toBe(200);
+    const { url } = res.body as { url: string };
+    const file = await client.request(url);
+    expect(file.status).toBe(200);
+    expect(new Uint8Array(await file.arrayBuffer())).toEqual(jpeg);
+    const token = new URL(url, 'http://x').searchParams.get('token')!;
+    // The token is bound to one receipt and is not an access token.
+    expect((await client.request(`/api/v1/receipt-files/${bobs}?token=${token}`)).status).toBe(401);
+    expect(
+      (
+        await client.request(`/api/v1/receipts/${receiptId}`, {
+          headers: { authorization: `Bearer ${token}` },
+        })
+      ).status,
+    ).toBe(401);
+    // An access token is not a signed link.
+    const access = await tokenFor('alice');
+    expect(
+      (await client.request(`/api/v1/receipt-files/${receiptId}?token=${access}`)).status,
+    ).toBe(401);
+    expect((await client.request(`/api/v1/receipt-files/${receiptId}?token=x.y.z`)).status).toBe(
+      401,
+    );
+    // Deleted receipts stop opening.
+    await client.call('DELETE', `/api/v1/receipts/${receiptId}`, 'alice');
+    expect((await client.request(url)).status).toBe(404);
   });
 
   it('deletion removes the R2 object; another user cannot delete it', async () => {

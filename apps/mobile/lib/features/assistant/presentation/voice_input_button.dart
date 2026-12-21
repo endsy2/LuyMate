@@ -145,7 +145,11 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
         return Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Semantics(liveRegion: true, child: Text(label, key: const ValueKey('voice-recording'))),
+            _Waveform(seed: secs),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Semantics(liveRegion: true, child: Text(label, key: const ValueKey('voice-recording'))),
+            ),
             IconButton(tooltip: l10n.cancel, icon: const Icon(Icons.close), onPressed: _cancel),
             IconButton(
               key: const ValueKey('voice-stop'),
@@ -165,12 +169,48 @@ class _VoiceInputButtonState extends ConsumerState<VoiceInputButton> {
           ),
         );
       case VoiceState.idle:
-        return IconButton(
+        return IconButton.filledTonal(
           key: const ValueKey('voice-start'),
           tooltip: l10n.voiceStart,
-          icon: const Icon(Icons.mic_none),
+          icon: const Icon(Icons.mic_rounded),
           onPressed: busy ? null : _start,
         );
     }
+  }
+}
+
+/// Five bars that change height every second while recording. Implicit animations only,
+/// so they settle between ticks (and tests can pumpAndSettle).
+class _Waveform extends StatelessWidget {
+  const _Waveform({required this.seed});
+
+  final int seed;
+
+  @override
+  Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
+    final color = Theme.of(context).colorScheme.error;
+    const pattern = [0.35, 0.8, 0.55, 1.0, 0.45, 0.7, 0.3, 0.9];
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 24,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            for (var i = 0; i < 5; i++)
+              AnimatedContainer(
+                duration: still ? Duration.zero : const Duration(milliseconds: 300),
+                curve: Curves.easeOut,
+                margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                width: 4,
+                // With reduce motion the bars stay still instead of moving every second.
+                height: 24 * pattern[((still ? 0 : seed) + i * 3) % pattern.length],
+                decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(2)),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }

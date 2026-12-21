@@ -10,12 +10,14 @@ import 'package:luymate/core/network/api_exception.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:luymate/features/assistant/application/audio_playback.dart';
+import 'package:luymate/core/ui/receipt_card.dart';
 import 'package:luymate/features/assistant/application/receipt_picker.dart';
 import 'package:luymate/features/assistant/application/voice_recorder.dart';
 import 'package:luymate/features/assistant/data/assistant_repository.dart';
 import 'package:luymate/features/assistant/data/models/assistant_models.dart';
 import 'package:luymate/features/assistant/presentation/assistant_screen.dart';
 import 'package:luymate/features/home/data/analytics_repository.dart';
+import 'package:luymate/features/wallets/data/wallets_repository.dart';
 import 'package:luymate/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,10 +82,17 @@ class FakeRepo extends AssistantRepository {
   }
 
   int receipts = 0;
+  bool? lastStore;
 
   @override
-  Future<AssistantResponse> receipt(Uint8List image, {required String filename, required String locale}) async {
+  Future<AssistantResponse> receipt(
+    Uint8List image, {
+    required String filename,
+    required String locale,
+    bool store = false,
+  }) async {
     receipts++;
+    lastStore = store;
     return preview([km001]);
   }
 
@@ -158,7 +167,11 @@ late FakeRecorder recorder;
 late FakeImagePicker imagePicker;
 var dailyLoads = 0;
 
-Future<void> pumpScreen(WidgetTester tester, {Locale locale = const Locale('km')}) async {
+Future<void> pumpScreen(
+  WidgetTester tester, {
+  Locale locale = const Locale('km'),
+  List<Wallet> wallets = const [],
+}) async {
   dailyLoads = 0;
   final container = ProviderContainer(
     overrides: [
@@ -167,6 +180,7 @@ Future<void> pumpScreen(WidgetTester tester, {Locale locale = const Locale('km')
       audioPlaybackProvider.overrideWithValue(playback),
       voiceRecorderProvider.overrideWithValue(recorder),
       receiptPickerProvider.overrideWithValue(ReceiptPicker(imagePicker)),
+      walletsProvider.overrideWith((ref) async => wallets),
       dailySummaryProvider.overrideWith((ref) async {
         dailyLoads++;
         return DailySummary(date: 'd', expense: const {}, income: const {}, count: 0);
@@ -275,6 +289,25 @@ void main() {
       await say(tester, 'ថ្ងៃនេះចាយ ៥០០០ ទិញនំ');
       expect(find.text('តើជាប្រាក់រៀល ឬដុល្លារ?'), findsOneWidget);
       expect(find.byKey(const ValueKey('confirm-1')), findsNothing);
+    });
+  });
+
+  group('redesign polish: draft receipt', () {
+    testWidgets('each item shows when and which wallet; discard saves nothing', (tester) async {
+      await pumpScreen(
+        tester,
+        wallets: const [
+          Wallet(id: 'wal_khr', name: 'សាច់ប្រាក់ រៀល', balance: Money(0, Currency.khr), archived: false),
+        ],
+      );
+      await say(tester, 'x');
+      final detail = tester.widget<Text>(find.byKey(const ValueKey('preview-1-0-detail'))).data!;
+      expect(detail, endsWith(' · សាច់ប្រាក់ រៀល'));
+      await tester.tap(find.byKey(const ValueKey('discard-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('discarded-1')), findsOneWidget);
+      expect(find.byKey(const ValueKey('confirm-1')), findsNothing);
+      expect(repo.confirms, isEmpty);
     });
   });
 
@@ -521,9 +554,32 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('ថតរូប'));
       await tester.pumpAndSettle();
+      expect(find.text('រក្សារូបនេះទុកទេ?'), findsOneWidget);
+      await tester.tap(find.text('កុំរក្សាទុក'));
+      await tester.pumpAndSettle();
       expect(repo.receipts, 1);
+      expect(repo.lastStore, isFalse);
       expect(imagePicker.calls.single, (maxWidth: 2048.0, quality: 80, source: ImageSource.camera));
       expect(find.text('ចំណាយ ១២,០០០ ៛ (អាហារ)'), findsOneWidget);
+    });
+
+    testWidgets('keeping the photo needs an explicit tap; dismissing uploads nothing', (tester) async {
+      await pumpScreen(tester);
+      await tester.tap(find.byKey(const ValueKey('receipt-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ថតរូប'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('រក្សាទុក ៣០ ថ្ងៃ'));
+      await tester.pumpAndSettle();
+      expect(repo.lastStore, isTrue);
+
+      await tester.tap(find.byKey(const ValueKey('receipt-button')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ថតរូប'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(5, 5)); // dismiss the consent dialog
+      await tester.pumpAndSettle();
+      expect(repo.receipts, 1);
     });
 
     testWidgets('camera permission denial is explained in Khmer with manual entry', (tester) async {
@@ -554,5 +610,43 @@ void main() {
     expect(Money.parseMinor('12.5', Currency.khr), isNull);
     expect(Money.parseMinor('0', Currency.khr), isNull);
     expect(Money.parseMinor('-5', Currency.khr), isNull);
+  });
+
+  group('redesign: receipt preview and stamp', () {
+    testWidgets('the preview is a paper receipt and confirming stamps it', (tester) async {
+      await pumpScreen(tester);
+      await say(tester, 'ថ្ងៃនេះខ្ញុំចាយ ១២០០០ រៀល ទិញបាយ');
+      expect(find.byType(ReceiptCard), findsOneWidget);
+      expect(find.byType(StampMark), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('confirm-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('saved-1')), findsOneWidget);
+      expect(find.byType(StampMark), findsOneWidget);
+    });
+
+    testWidgets('chat and receipt fit a small phone at 2x text', (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      repo.onChat = (_) => preview([km001, coffeeUsd]);
+      await pumpScreen(tester);
+      await say(tester, 'ថ្ងៃនេះខ្ញុំចាយ ១២០០០ រៀល ទិញបាយ');
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  testWidgets('F3: the chat follows the newest message', (tester) async {
+    tester.view.physicalSize = const Size(400, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    repo.onChat = (_) => preview([km001, coffeeUsd]);
+    await pumpScreen(tester);
+    await say(tester, 'ទីមួយ');
+    await say(tester, 'ទីពីរ');
+    await tester.tap(find.byKey(const ValueKey('confirm-3')));
+    await tester.pumpAndSettle();
+    expect(find.text('បានរក្សាទុក ១ ប្រតិបត្តិការ។').hitTestable(), findsOneWidget);
   });
 }

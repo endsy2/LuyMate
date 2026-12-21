@@ -169,6 +169,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorAudioUnsupported => 'This recording format isn\'t supported.';
 
   @override
+  String get navHome => 'Home';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get recent => 'Recent';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
   String get openAssistant => 'Open the assistant';
 
   @override
@@ -281,6 +293,19 @@ class AppLocalizationsEn extends AppLocalizations {
       'LuyMate needs the camera to read your receipt. You can allow it in Settings, or enter the transaction manually.';
 
   @override
+  String get keepReceiptTitle => 'Keep this photo?';
+
+  @override
+  String get keepReceiptBody =>
+      'LuyMate can keep the receipt photo for 30 days so you can look at it again. It is deleted after that, or when you delete your account.';
+
+  @override
+  String get keepReceiptYes => 'Keep for 30 days';
+
+  @override
+  String get keepReceiptNo => 'Don\'t keep';
+
+  @override
   String get receiptTooLarge => 'That image is too large. Please try another photo.';
 
   @override
@@ -355,6 +380,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get newGoal => 'New goal';
 
   @override
+  String get goalReached => 'Congratulations! You reached your goal';
+
+  @override
   String get noGoals => 'No savings goals yet';
 
   @override
@@ -385,4 +413,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String willChange(String before, String after) {
     return 'Change: $before → $after';
   }
+
+  @override
+  String get draftDiscarded => 'Discarded. Nothing was saved.';
 }

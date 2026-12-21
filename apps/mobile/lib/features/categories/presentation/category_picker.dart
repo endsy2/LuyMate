@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/ui/category_avatar.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/categories_repository.dart';
 
@@ -34,12 +35,23 @@ class CategoryPicker extends ConsumerWidget {
             shrinkWrap: true,
             children: [
               ListTile(title: Text(l10n.chooseCategory, style: Theme.of(context).textTheme.titleMedium)),
-              for (final c in all.where((c) => c.kind == kind))
-                ListTile(
-                  key: ValueKey('category-${c.key}'),
-                  title: Text(c.name(khmer: khmer)),
-                  onTap: () => Navigator.pop(context, c),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final c in all.where((c) => c.kind == kind))
+                      _CategoryTile(
+                        key: ValueKey('category-${c.key}'),
+                        categoryKey: c.key,
+                        label: c.name(khmer: khmer),
+                        onTap: () => Navigator.pop(context, c),
+                      ),
+                  ],
                 ),
+              ),
+              const SizedBox(height: 8),
               ListTile(
                 leading: const Icon(Icons.add),
                 title: Text(l10n.newCategory),
@@ -120,6 +132,37 @@ class _NewCategoryDialogState extends ConsumerState<_NewCategoryDialog> {
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.cancel)),
         FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
       ],
+    );
+  }
+}
+
+/// One category in the picker grid: avatar above its name.
+class _CategoryTile extends StatelessWidget {
+  const _CategoryTile({super.key, required this.categoryKey, required this.label, required this.onTap});
+
+  final String categoryKey;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 100,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CategoryAvatar(categoryKey: categoryKey, size: 48),
+              const SizedBox(height: 6),
+              Text(label, textAlign: TextAlign.center, maxLines: 2, style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

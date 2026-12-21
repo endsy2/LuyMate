@@ -1,15 +1,31 @@
 # Handoff
 
-_Last updated: 2026-12-20 by Claude Code._ Written so an agent with no earlier context can continue. Keep it short and current.
+_Last updated: 2026-12-21 by Claude Code._ Written so an agent with no earlier context can continue. Keep it short and current.
 
 ## Start here
 1. Read `AGENTS.md` (rules), then `apps/api/AGENTS.md` or `apps/mobile/AGENTS.md` for the side you work on.
-2. **Nothing has ever been committed.** The working tree is the only copy: no `git clean`, `reset`, `checkout` or `stash`,
-   and no worktrees until a first commit exists. Commit, push, deploy and paid calls each need the user's explicit approval.
+2. First commit `294a424` exists (2026-12-20); later work may be uncommitted, so check `git status` before anything destructive. Commit, push, deploy and paid calls each need the user's explicit approval.
 3. Run the checks under "Verification" before changing anything, so you know your starting point.
 
+## In progress: creative redesign (branch `creative-redesign`, not committed)
+- What: a Khmer-textile look for every app screen, plus a bottom bar with a centre mic. Spec:
+  `docs/superpowers/specs/2026-12-20-creative-redesign-design.md`. Plan and results:
+  `docs/superpowers/plans/2026-12-20-creative-redesign.md`. Shared pieces are in `lib/core/ui/` and `lib/core/theme/palette.dart`.
+- Before the polish (2026-12-20): `flutter test` passed 110 tests and `scripts/e2e.sh` passed. Two independent reviews (code and
+  design) failed first; all 8 important findings were fixed, each with a test that failed first.
+- Screenshots of all 12 screens in light and dark: start the emulator, then from `apps/mobile` run
+  `SHOT_DIR=<dir> flutter drive --driver test_driver/integration_test.dart --target integration_test/screenshots_test.dart -d emulator-5554`.
+- All polish items are done (2026-12-21), each with a test that fails without it (`test/features/screens/polish_test.dart`,
+  `test/core/friendly_date_test.dart`, assistant tests): wallet line and Discard on the draft receipt, friendly dates
+  (`lib/core/dates/friendly_date.dart`), labelled day totals, server line only when offline, no "add savings" on finished goals,
+  archived wallets as a solid slate card, still waveform and bar pill under reduce motion, kbach weave in the app bar of History
+  and pushed screens (`lib/core/ui/ornament_app_bar.dart`). Screenshots of all 24 screens were checked by eye.
+- Checks on that code: `flutter analyze` clean, `flutter test` 119 PASS, `pnpm check` 361 PASS, `scripts/e2e.sh` PASS.
+- Not done: no independent design review of these polish changes; nothing committed. Next: a ui-ux review of the
+  screenshots if wanted, then ask the user to commit the branch.
+
 ## State
-42 of 53 tickets are done. The vertical slice works end to end with the mock AI: silent sign-in → Khmer voice → preview →
+44 of 53 tickets are done. The vertical slice works end to end with the mock AI: silent sign-in → Khmer voice → preview →
 confirm → daily total → spoken reply. The API also has wallets, categories, transactions, transfers, budgets, savings goals,
 analytics, receipts, export and account deletion. The app has screens for these (transfers only through the assistant) plus an
 offline cache and outbox. Evidence is in each file in `tickets/done/`.
@@ -20,19 +36,17 @@ None. LM-130 passed its independent review on 2026-12-20. Everything left waits 
 ## Waiting for the user
 | Ticket | Where | Needed |
 |---|---|---|
-| LM-004 | review | OK to commit (includes `android/` and `ios/`) |
-| LM-007 | review | A GitHub remote and OK to push, for the first CI run |
-| LM-111 | review | Retention period, signed URLs or not. The consent switch in the app is also not built |
-| LM-052, then LM-062, LM-072, LM-112 | ready / backlog | Gemini key and OK for paid calls |
-| LM-014 | backlog | Choice of production sign-in |
-| LM-141, then LM-142 | backlog | OK to deploy to Cloudflare |
+| LM-007 | review | OK to push given; needs the GitHub remote URL |
+| LM-052, then LM-062, LM-072, LM-112 | ready / backlog | OK for paid calls given; needs `GEMINI_API_KEY` in `apps/api/.dev.vars` |
+| LM-014 | backlog | Phone + SMS OTP chosen (D-010); needs an SMS provider and cost approval, and an OK to build it |
+| LM-141, then LM-142 | backlog | Deploy on hold: the user wants to review first |
 | LM-143 | backlog | A test with real Khmer users (also needs LM-142) |
 
 ## Verification (2026-12-19)
 | Check | Command | Result |
 |---|---|---|
-| API | `pnpm check` | PASS: 331 tests, 21 files (2026-12-20) |
-| App | `cd apps/mobile && flutter analyze && flutter test` | PASS: no issues, 77 tests |
+| API | `pnpm check` | PASS: 361 tests, 22 files (2026-12-21) |
+| App | `cd apps/mobile && flutter analyze && flutter test` | PASS: no issues, 119 tests (2026-12-21, redesign branch) |
 | End to end | `scripts/e2e.sh` (start the emulator first: `flutter emulators --launch luymate_pixel`) | PASS (mock AI; microphone and player faked) |
 | Reviews (security LM-130, mobile) | 2 rounds each, then a third independent review of both | Final independent review PASS (2026-12-20) |
 | Real Gemini, iOS, GitHub CI, real camera | — | NOT VERIFIED |
@@ -63,3 +77,8 @@ None. LM-130 passed its independent review on 2026-12-20. Everything left waits 
 
 ## Local files that git ignores
 `apps/api/.dev.vars` (random local JWT secret; never print it) and `apps/mobile/android/local.properties`.
+
+## Money-span hardening (2026-12-21, uncommitted)
+Extra rules in `apps/api/src/lib/khmer-number.ts` and `apps/api/test/money-span.test.ts`: the AI's quoted amount may not cut a
+Khmer or English word or a currency word, and a generated test quotes every piece of ~150 amounts (10,000+ cases) and must never
+preview a wrong amount. Each rule fails a test when removed. Not reviewed by anyone else.

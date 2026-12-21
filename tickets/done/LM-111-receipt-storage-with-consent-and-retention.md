@@ -28,7 +28,7 @@ Images are not stored by default.
 
 ## Acceptance criteria
 - [x] No image stored without consent
-- [ ] Signed, user-scoped access only (user-scoped via authenticated API: done; signed URLs: not implemented)
+- [x] Signed, user-scoped access only
 - [x] Deletion removes R2 objects
 
 ## Technical requirements
@@ -63,3 +63,16 @@ Regression proof: storing whenever the field is present fails the consent test.
 Checks: `pnpm check` PASS (272 tests). Runtime (`wrangler dev --port 8788`): see rows above.
 
 Coordinator: PARTIAL — images are served only to their owner via the authenticated API, but signed R2 URLs were not built (they need R2 S3 credentials, a new secret: user decision). Retention default 90 days and creating a remote bucket also need the user's decision. Kept in review.
+
+### 2026-12-20: user decisions applied, PASS
+User chose 30-day retention and signed URLs.
+- Retention default is now 30 days (`src/env.ts`, `wrangler.jsonc`, `docs/api/API_CONTRACTS.md`).
+- Signed links: `POST /api/v1/receipts/{id}/link` returns a 5-minute HS256 link token `{sub, rid, typ:'receipt', exp}`,
+  served by `GET /api/v1/receipt-files/{id}?token=`. It needs no new secret (no R2 S3 credentials). The token is bound to one
+  receipt and one user, and it is not accepted as an access token, nor an access token as a link.
+  Test: `test/receipts.test.ts` "signed links open only that receipt…".
+- App consent switch: after each pick, the app asks "Keep this photo?", default "Don't keep"; dismissing uploads nothing.
+  Strings are in Khmer and English. Tests are in `test/features/assistant/assistant_screen_test.dart`.
+- Independent security review: PASS. Its low note L1 (`exp` must be a number) was applied. L2 (one shared JWT secret) is accepted.
+- Checks: `pnpm check` PASS (332); `flutter analyze` no issues; `flutter test` PASS (78).
+- Remote R2 bucket: NOT created. Deploy is on hold until the user reviews it.

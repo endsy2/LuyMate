@@ -404,6 +404,30 @@ abstract class AppLocalizations {
   /// **'This recording format isn\'t supported.'**
   String get errorAudioUnsupported;
 
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @recent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get recent;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
   /// No description provided for @openAssistant.
   ///
   /// In en, this message translates to:
@@ -626,6 +650,30 @@ abstract class AppLocalizations {
   /// **'LuyMate needs the camera to read your receipt. You can allow it in Settings, or enter the transaction manually.'**
   String get cameraPermissionBody;
 
+  /// No description provided for @keepReceiptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this photo?'**
+  String get keepReceiptTitle;
+
+  /// No description provided for @keepReceiptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'LuyMate can keep the receipt photo for 30 days so you can look at it again. It is deleted after that, or when you delete your account.'**
+  String get keepReceiptBody;
+
+  /// No description provided for @keepReceiptYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep for 30 days'**
+  String get keepReceiptYes;
+
+  /// No description provided for @keepReceiptNo.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t keep'**
+  String get keepReceiptNo;
+
   /// No description provided for @receiptTooLarge.
   ///
   /// In en, this message translates to:
@@ -752,6 +800,12 @@ abstract class AppLocalizations {
   /// **'New goal'**
   String get newGoal;
 
+  /// No description provided for @goalReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations! You reached your goal'**
+  String get goalReached;
+
   /// No description provided for @noGoals.
   ///
   /// In en, this message translates to:
@@ -799,6 +853,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Change: {before} → {after}'**
   String willChange(String before, String after);
+
+  /// No description provided for @draftDiscarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Discarded. Nothing was saved.'**
+  String get draftDiscarded;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {
