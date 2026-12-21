@@ -4,10 +4,11 @@ _Last updated: 2026-12-21 by Claude Code._ Written so an agent with no earlier c
 
 ## Start here
 1. Read `AGENTS.md` (rules), then `apps/api/AGENTS.md` or `apps/mobile/AGENTS.md` for the side you work on.
-2. First commit `294a424` exists (2026-12-20); later work may be uncommitted, so check `git status` before anything destructive. Commit, push, deploy and paid calls each need the user's explicit approval.
+2. Code is on GitHub: https://github.com/endsy2/LuyMate (public). `main` and `creative-redesign` were both at `6b23751` on
+   2026-12-21. Work on a branch and check `git status` first. Push, deploy and paid calls each need the user's explicit approval.
 3. Run the checks under "Verification" before changing anything, so you know your starting point.
 
-## In progress: creative redesign (branch `creative-redesign`, not committed)
+## Creative redesign (committed and pushed in `6b23751`)
 - What: a Khmer-textile look for every app screen, plus a bottom bar with a centre mic. Spec:
   `docs/superpowers/specs/2026-12-20-creative-redesign-design.md`. Plan and results:
   `docs/superpowers/plans/2026-12-20-creative-redesign.md`. Shared pieces are in `lib/core/ui/` and `lib/core/theme/palette.dart`.
@@ -21,8 +22,7 @@ _Last updated: 2026-12-21 by Claude Code._ Written so an agent with no earlier c
   archived wallets as a solid slate card, still waveform and bar pill under reduce motion, kbach weave in the app bar of History
   and pushed screens (`lib/core/ui/ornament_app_bar.dart`). Screenshots of all 24 screens were checked by eye.
 - Checks on that code: `flutter analyze` clean, `flutter test` 119 PASS, `pnpm check` 361 PASS, `scripts/e2e.sh` PASS.
-- Not done: no independent design review of these polish changes; nothing committed. Next: a ui-ux review of the
-  screenshots if wanted, then ask the user to commit the branch.
+- Not done: no independent design review of these polish changes; Next: a ui-ux review of the screenshots if wanted.
 
 ## State
 44 of 53 tickets are done. The vertical slice works end to end with the mock AI: silent sign-in → Khmer voice → preview →
@@ -36,7 +36,6 @@ None. LM-130 passed its independent review on 2026-12-20. Everything left waits 
 ## Waiting for the user
 | Ticket | Where | Needed |
 |---|---|---|
-| LM-007 | review | OK to push given; needs the GitHub remote URL |
 | LM-052, then LM-062, LM-072, LM-112 | ready / backlog | OK for paid calls given; needs `GEMINI_API_KEY` in `apps/api/.dev.vars` |
 | LM-014 | backlog | Phone + SMS OTP chosen (D-010); needs an SMS provider and cost approval, and an OK to build it |
 | LM-141, then LM-142 | backlog | Deploy on hold: the user wants to review first |
@@ -49,7 +48,8 @@ None. LM-130 passed its independent review on 2026-12-20. Everything left waits 
 | App | `cd apps/mobile && flutter analyze && flutter test` | PASS: no issues, 119 tests (2026-12-21, redesign branch) |
 | End to end | `scripts/e2e.sh` (start the emulator first: `flutter emulators --launch luymate_pixel`) | PASS (mock AI; microphone and player faked) |
 | Reviews (security LM-130, mobile) | 2 rounds each, then a third independent review of both | Final independent review PASS (2026-12-20) |
-| Real Gemini, iOS, GitHub CI, real camera | — | NOT VERIFIED |
+| GitHub CI | push to `main` | PASS (run 50761871651, 2026-12-21) |
+| Real Gemini, iOS, real camera | — | NOT VERIFIED |
 
 ## Traps that already cost time
 - **Riverpod reuses a `Notifier` after `invalidate`,** and its `ref` then points to the new session. In async methods keep

@@ -78,7 +78,7 @@ receipt storage and eval (LM-111/112), offline outbox (LM-121), locale sync (LM-
 | LM-004 | Install Flutter, generate native folders, make mobile checks green | P0 | S | review | — | flutter-engineer, devops-engineer |
 | LM-005 | Bundle Noto Sans Khmer and verify Khmer typography | P0 | S | done | LM-004 | ui-ux-designer, flutter-engineer |
 | LM-006 | Mobile API client foundation and error model | P0 | M | done | LM-004 | flutter-engineer |
-| LM-007 | Enable dart format gate and first GitHub CI run | P1 | S | review | LM-004 | devops-engineer |
+| LM-007 | Enable dart format gate and first GitHub CI run | P1 | S | done | LM-004 | devops-engineer |
 
 ### EPIC 02 — Authentication and User Profile
 

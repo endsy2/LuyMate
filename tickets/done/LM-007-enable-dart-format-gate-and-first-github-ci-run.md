@@ -6,7 +6,7 @@
 | Epic | EPIC 01 — Project Foundation |
 | Priority | P1 |
 | Size | S |
-| Status | review |
+| Status | done |
 | Recommended agents | devops-engineer |
 | Parallel with | — |
 
@@ -27,9 +27,9 @@ CI has never run (no remote) and the dart format step is disabled (KI-09).
 - LM-004
 
 ## Acceptance criteria
-- [ ] Both CI jobs pass on GitHub for the default branch
-- [ ] No real Gemini calls in CI logs
-- [ ] `pnpm ai:check` runs in CI
+- [x] Both CI jobs pass on GitHub for the default branch
+- [x] No real Gemini calls in CI logs
+- [x] `pnpm ai:check` runs in CI
 
 ## Technical requirements
 - Pin action major versions
@@ -45,3 +45,8 @@ CI has never run (no remote) and the dart format step is disabled (KI-09).
 
 ## Completion evidence
 PARTIAL 2026-12-19: the `dart format` gate is enabled in `.github/workflows/ci.yml` and passes locally. The first GitHub run is blocked: no remote, no push approval.
+
+**Done 2026-12-21.** First GitHub CI run on `main` (commit 6b23751): PASS. API job (ai:check, format, lint, typecheck,
+tests) 56 s, Mobile job (pub get, dart format gate, analyze, test) 1 m 45 s.
+https://github.com/endsy2/LuyMate/actions/runs/50761871651. Note: GitHub warns that actions/checkout@v4, setup-node@v4 and
+pnpm/action-setup@v4 target Node 20 (deprecated); bump them when newer major versions are available.
