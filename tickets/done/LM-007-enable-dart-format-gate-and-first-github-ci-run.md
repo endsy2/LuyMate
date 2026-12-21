@@ -48,5 +48,5 @@ PARTIAL 2026-12-19: the `dart format` gate is enabled in `.github/workflows/ci.y
 
 **Done 2026-12-21.** First GitHub CI run on `main` (commit 6b23751): PASS. API job (ai:check, format, lint, typecheck,
 tests) 56 s, Mobile job (pub get, dart format gate, analyze, test) 1 m 45 s.
-https://github.com/endsy2/LuyMate/actions/runs/50761871651. Note: GitHub warns that actions/checkout@v4, setup-node@v4 and
-pnpm/action-setup@v4 target Node 20 (deprecated); bump them when newer major versions are available.
+https://github.com/endsy2/LuyMate/actions/runs/50761871651. Actions moved to their Node 24 releases (checkout v7, setup-node v7, pnpm/action-setup v6) in 244aefa;
+CI run 50762494695 PASS with no Node 20 warnings.
