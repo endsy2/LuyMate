@@ -90,3 +90,6 @@ cd apps/mobile && flutter analyze && flutter test
 - Role definitions: `.agents/roles/`. Skills: `.agents/skills/`. Edit those, then run
   `pnpm ai:sync` (CI runs `pnpm ai:check` to catch drift).
 - No commits, pushes, deployments, paid API calls or billing changes without the user's approval.
+- Branches (`docs/BRANCHING.md`): work on a feature branch from `development` and open the pull request into `development`.
+  Never commit or push to `main`; it is production and changes only by a reviewed pull request from `development`.
+  Experiments go to `sandbox`, which is never merged anywhere.

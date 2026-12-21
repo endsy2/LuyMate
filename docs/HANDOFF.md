@@ -4,8 +4,9 @@ _Last updated: 2026-12-21 by Claude Code._ Written so an agent with no earlier c
 
 ## Start here
 1. Read `AGENTS.md` (rules), then `apps/api/AGENTS.md` or `apps/mobile/AGENTS.md` for the side you work on.
-2. Code is on GitHub: https://github.com/endsy2/LuyMate (public). `main` and `creative-redesign` were both at `6b23751` on
-   2026-12-21. Work on a branch and check `git status` first. Push, deploy and paid calls each need the user's explicit approval.
+2. Code is on GitHub: https://github.com/endsy2/LuyMate (public). Branch rules in `docs/BRANCHING.md`: work on a feature branch
+   from `development`; `main` is production and changes only by pull request; `sandbox` is for experiments. Push, deploy and paid
+   calls each need the user's explicit approval.
 3. Run the checks under "Verification" before changing anything, so you know your starting point.
 
 ## Creative redesign (committed and pushed in `6b23751`)

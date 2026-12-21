@@ -1,9 +1,11 @@
 name: CI
 
 on:
+  # main = production, development = integration and testing, sandbox = experiments (docs/BRANCHING.md).
   push:
-    branches: [main]
+    branches: [main, development, sandbox]
   pull_request:
+    branches: [main, development]
 
 permissions:
   contents: read
